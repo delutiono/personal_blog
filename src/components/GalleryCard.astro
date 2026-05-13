@@ -1,0 +1,42 @@
+---
+import { getProcessedUrl } from "../lib/media";
+import { withBase } from "../lib/urls";
+
+const { href, title, summary, cover, meta } = Astro.props;
+---
+<a class="gallery-card" href={withBase(href)}>
+  <img src={getProcessedUrl(cover)} alt="" loading="lazy" />
+  <span>{meta}</span>
+  <h2>{title}</h2>
+  <p>{summary}</p>
+</a>
+<style>
+  .gallery-card {
+    display: block;
+    text-decoration: none;
+  }
+
+  img {
+    aspect-ratio: 4 / 3;
+    background: var(--line);
+    object-fit: cover;
+    width: 100%;
+  }
+
+  span {
+    color: var(--muted);
+    display: block;
+    font-size: 0.85rem;
+    margin-top: 12px;
+  }
+
+  h2 {
+    font-size: 1.25rem;
+    margin: 4px 0;
+  }
+
+  p {
+    color: var(--muted);
+    margin: 0;
+  }
+</style>

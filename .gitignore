@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.astro/
+.superpowers/
+_bmad/
+_bmad-output/
+playwright-report/
+test-results/
+.env
+.astro-dev.*.log
+.git.broken-*/
+homepage-demo*.png

@@ -1,0 +1,34 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Lightbox from "../../components/Lightbox.astro";
+import PhotoGrid from "../../components/PhotoGrid.astro";
+
+export async function getStaticPaths() {
+  const galleries = await getCollection("galleries");
+  return galleries.map((gallery) => ({ params: { slug: gallery.id }, props: { gallery } }));
+}
+
+const { gallery } = Astro.props;
+---
+<BaseLayout title={`${gallery.data.title} | 高山之上`} description={gallery.data.summary}>
+  <article class="container section">
+    <p class="eyebrow">{gallery.data.location} / {gallery.data.date}</p>
+    <h1>{gallery.data.title}</h1>
+    <p class="summary">{gallery.data.summary}</p>
+    <PhotoGrid photos={gallery.data.photos} />
+  </article>
+  <Lightbox />
+</BaseLayout>
+<style>
+  h1 {
+    font-size: clamp(2rem, 7vw, 5rem);
+    line-height: 1;
+    margin: 0 0 16px;
+  }
+
+  .summary {
+    color: var(--muted);
+    max-width: 720px;
+  }
+</style>

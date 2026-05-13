@@ -1,0 +1,34 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import GalleryCard from "../../components/GalleryCard.astro";
+import { sortGalleriesByDate } from "../../lib/gallery";
+const galleries = sortGalleriesByDate(await getCollection("galleries"));
+---
+<BaseLayout title="摄影记录 | 高山之上">
+  <section class="container section">
+    <p class="eyebrow">摄影记录</p>
+    <h1>摄影记录</h1>
+    <div class="grid">
+      {galleries.map((gallery) => (
+        <GalleryCard href={`/galleries/${gallery.id}/`} title={gallery.data.title} summary={gallery.data.summary} cover={gallery.data.cover} meta={`${gallery.data.location} / ${gallery.data.date}`} />
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  h1 {
+    font-size: clamp(2rem, 6vw, 4rem);
+    margin: 0 0 28px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  @media (max-width: 760px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

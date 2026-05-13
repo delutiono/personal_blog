@@ -1,0 +1,100 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import GalleryCard from "../components/GalleryCard.astro";
+import { sortByDateDesc } from "../lib/content";
+import { sortGalleriesByDate } from "../lib/gallery";
+import { getProcessedUrl } from "../lib/media";
+import { withBase } from "../lib/urls";
+
+const galleries = sortGalleriesByDate(await getCollection("galleries"));
+const journal = sortByDateDesc(await getCollection("journal"));
+const notes = sortByDateDesc(await getCollection("notes"));
+const featured = galleries[0];
+---
+<BaseLayout title="高山之上">
+  <section class="hero">
+    <img src={getProcessedUrl(featured.data.cover)} alt="" />
+    <div class="hero-copy">
+      <p class="eyebrow">精选摄影记录</p>
+      <h1>{featured.data.title}</h1>
+      <p>{featured.data.summary}</p>
+      <a href={withBase(`/galleries/${featured.id}/`)}>查看记录</a>
+    </div>
+  </section>
+  <section class="container section">
+    <p class="eyebrow">摄影记录</p>
+    <div class="gallery-list">
+      {galleries.map((gallery) => (
+        <GalleryCard href={`/galleries/${gallery.id}/`} title={gallery.data.title} summary={gallery.data.summary} cover={gallery.data.cover} meta={`${gallery.data.location} / ${gallery.data.date}`} />
+      ))}
+    </div>
+  </section>
+  <section class="container section two-col">
+    <div>
+      <p class="eyebrow">随笔</p>
+      {journal.slice(0, 3).map((entry) => <p><a href={withBase(`/journal/${entry.id}/`)}>{entry.data.title}</a></p>)}
+    </div>
+    <div>
+      <p class="eyebrow">笔记</p>
+      {notes.slice(0, 3).map((entry) => <p><a href={withBase(`/notes/${entry.id}/`)}>{entry.data.title}</a></p>)}
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .hero {
+    min-height: calc(100vh - 72px);
+    position: relative;
+  }
+
+  .hero img {
+    height: calc(100vh - 120px);
+    min-height: 520px;
+    object-fit: cover;
+    width: 100%;
+  }
+
+  .hero-copy {
+    background: var(--bg);
+    bottom: 0;
+    left: max(16px, calc((100vw - 1120px) / 2));
+    max-width: 520px;
+    padding: 28px;
+    position: absolute;
+  }
+
+  h1 {
+    font-size: clamp(2.5rem, 8vw, 6rem);
+    line-height: 0.98;
+    margin: 0 0 12px;
+  }
+
+  .gallery-list {
+    display: grid;
+    gap: 28px;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .two-col {
+    display: grid;
+    gap: 40px;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  @media (max-width: 760px) {
+    .hero img {
+      height: 64vh;
+      min-height: 360px;
+    }
+
+    .hero-copy {
+      max-width: none;
+      position: static;
+    }
+
+    .gallery-list,
+    .two-col {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,20 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+<BaseLayout title="关于 | 高山之上">
+  <section class="container section">
+    <p class="eyebrow">关于</p>
+    <h1>关于这个站点</h1>
+    <p>这里用于整理摄影作品、随笔和笔记。</p>
+    <p>当前 demo 保持克制：摄影优先，文字其次，并保留本地原图管理和发布流程。</p>
+  </section>
+</BaseLayout>
+<style>
+  h1 {
+    font-size: clamp(2rem, 6vw, 4rem);
+  }
+
+  p {
+    max-width: 720px;
+  }
+</style>

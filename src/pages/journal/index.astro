@@ -1,0 +1,35 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { sortByDateDesc } from "../../lib/content";
+import { withBase } from "../../lib/urls";
+const entries = sortByDateDesc(await getCollection("journal"));
+---
+<BaseLayout title="随笔 | 高山之上">
+  <section class="container section">
+    <p class="eyebrow">随笔</p>
+    <h1>随笔与照片故事</h1>
+    {entries.map((entry) => (
+      <article class="listing">
+        <p>{entry.data.date}</p>
+        <h2><a href={withBase(`/journal/${entry.id}/`)}>{entry.data.title}</a></h2>
+        <span>{entry.data.summary}</span>
+      </article>
+    ))}
+  </section>
+</BaseLayout>
+<style>
+  h1 {
+    font-size: clamp(2rem, 6vw, 4rem);
+  }
+
+  .listing {
+    border-top: 1px solid var(--line);
+    padding: 24px 0;
+  }
+
+  .listing p,
+  .listing span {
+    color: var(--muted);
+  }
+</style>

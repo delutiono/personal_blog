@@ -1,0 +1,59 @@
+---
+import { getDownloadUrl, getProcessedUrl } from "../lib/media";
+
+type Photo = {
+  title: string;
+  original: string;
+  display: string;
+  thumbnail: string;
+  alt: string;
+};
+
+const { photos } = Astro.props as { photos: Photo[] };
+---
+<div class="photo-grid">
+  {photos.map((photo) => (
+    <figure>
+      <a href={getProcessedUrl(photo.display)} data-lightbox>
+        <img src={getProcessedUrl(photo.thumbnail)} alt={photo.alt} loading="lazy" />
+      </a>
+      <figcaption>
+        <span>{photo.title}</span>
+        <a href={getDownloadUrl(photo.original)} download>下载原图</a>
+      </figcaption>
+    </figure>
+  ))}
+</div>
+<style>
+  .photo-grid {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  figure {
+    margin: 0;
+  }
+
+  img {
+    aspect-ratio: 1 / 1;
+    background: var(--line);
+    object-fit: cover;
+    width: 100%;
+  }
+
+  figcaption {
+    color: var(--muted);
+    display: flex;
+    font-size: 0.85rem;
+    gap: 12px;
+    justify-content: space-between;
+    padding-top: 8px;
+  }
+
+  @media (max-width: 760px) {
+    .photo-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

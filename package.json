@@ -1,0 +1,29 @@
+{
+  "name": "personal-photo-blog",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "npm run images:check && astro check && astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "images": "tsx scripts/process-images.ts",
+    "images:check": "tsx scripts/process-images.ts --dry-run"
+  },
+  "dependencies": {
+    "@astrojs/check": "latest",
+    "@astrojs/mdx": "latest",
+    "astro": "latest",
+    "sharp": "latest",
+    "typescript": "latest"
+  },
+  "devDependencies": {
+    "@playwright/test": "latest",
+    "@types/node": "^25.7.0",
+    "tsx": "latest",
+    "vitest": "latest"
+  }
+}

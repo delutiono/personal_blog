@@ -1,0 +1,18 @@
+title: 上海夜色
+summary: 一次沿江夜行的摄影记录，用作摄影优先首页的示例记录。
+date: "2026-05-12"
+location: 上海
+tags:
+  - 城市
+  - 夜景
+cover: /media/processed/shanghai-night/bund-view-display.webp
+photos:
+  - id: bund-view
+    title: 外滩远望
+    original: media/originals/shanghai-night/bund-view.jpg
+    display: /media/processed/shanghai-night/bund-view-display.webp
+    thumbnail: /media/processed/shanghai-night/bund-view-thumb.webp
+    capturedAt: "2026-05-12"
+    alt: 江边夜色中的城市天际线
+    camera: 示例相机
+    lens: 35mm

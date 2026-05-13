@@ -1,0 +1,70 @@
+<div class="lightbox" data-lightbox-root hidden>
+  <button type="button" aria-label="Close image" data-lightbox-close>Close</button>
+  <img alt="" data-lightbox-image />
+</div>
+<script>
+  const root = document.querySelector("[data-lightbox-root]");
+  const image = document.querySelector("[data-lightbox-image]");
+  const close = document.querySelector("[data-lightbox-close]");
+
+  document.querySelectorAll("[data-lightbox]").forEach((link) => {
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      const anchor = link instanceof HTMLAnchorElement ? link : null;
+      const target = image instanceof HTMLImageElement ? image : null;
+      const overlay = root instanceof HTMLElement ? root : null;
+      if (!anchor || !target || !overlay) return;
+      target.src = anchor.href;
+      overlay.hidden = false;
+    });
+  });
+
+  close?.addEventListener("click", () => {
+    const overlay = root instanceof HTMLElement ? root : null;
+    const target = image instanceof HTMLImageElement ? image : null;
+    if (!overlay || !target) return;
+    overlay.hidden = true;
+    target.removeAttribute("src");
+  });
+
+  document.addEventListener("keydown", (event) => {
+    const overlay = root instanceof HTMLElement ? root : null;
+    const target = image instanceof HTMLImageElement ? image : null;
+    if (event.key === "Escape" && overlay && target) {
+      overlay.hidden = true;
+      target.removeAttribute("src");
+    }
+  });
+</script>
+<style>
+  .lightbox {
+    align-items: center;
+    background: rgba(10, 10, 10, 0.88);
+    inset: 0;
+    justify-content: center;
+    padding: 24px;
+    position: fixed;
+    z-index: 10;
+  }
+
+  .lightbox:not([hidden]) {
+    display: flex;
+  }
+
+  button {
+    background: white;
+    border: 0;
+    border-radius: 999px;
+    height: 40px;
+    position: fixed;
+    right: 20px;
+    top: 20px;
+    width: 72px;
+  }
+
+  img {
+    max-height: 88vh;
+    max-width: 92vw;
+    object-fit: contain;
+  }
+</style>

@@ -1,0 +1,18 @@
+title: 山间晨光
+summary: 山脊间的清晨光线，用于展示多个摄影系列的浏览效果。
+date: "2026-04-18"
+location: Zhejiang
+tags:
+  - 风景
+  - 清晨
+cover: /media/processed/mountain-light/ridge-display.webp
+photos:
+  - id: ridge
+    title: 山脊
+    original: media/originals/mountain-light/ridge.jpg
+    display: /media/processed/mountain-light/ridge-display.webp
+    thumbnail: /media/processed/mountain-light/ridge-thumb.webp
+    capturedAt: "2026-04-18"
+    alt: 清晨光线中的层叠山脊
+    camera: 示例相机
+    lens: 50mm

@@ -1,0 +1,67 @@
+---
+import { withBase } from "../lib/urls";
+
+const links = [
+  { href: "/galleries/", label: "摄影记录" },
+  { href: "/journal/", label: "随笔" },
+  { href: "/notes/", label: "笔记" },
+  { href: "/archive/", label: "归档" },
+  { href: "/about/", label: "关于" }
+];
+---
+<header class="site-header">
+  <div class="brand-block">
+    <a class="brand" href={withBase("/")}>高山之上</a>
+    <p>一个记录光影、知识与爱的个人博客</p>
+  </div>
+  <nav aria-label="主导航">
+    {links.map((link) => <a href={withBase(link.href)}>{link.label}</a>)}
+  </nav>
+</header>
+<style>
+  .site-header {
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    min-height: 72px;
+    padding: 0 max(16px, calc((100vw - 1120px) / 2));
+  }
+
+  .brand {
+    display: inline-block;
+    font-weight: 650;
+    text-decoration: none;
+  }
+
+  .brand-block p {
+    color: var(--muted);
+    font-size: 0.86rem;
+    margin: 2px 0 0;
+  }
+
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+
+  nav a {
+    color: var(--muted);
+    font-size: 0.95rem;
+    text-decoration: none;
+  }
+
+  nav a:hover {
+    color: var(--text);
+  }
+
+  @media (max-width: 640px) {
+    .site-header {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 10px;
+      padding: 18px 16px;
+    }
+  }
+</style>
