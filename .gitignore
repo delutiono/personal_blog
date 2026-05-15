@@ -10,3 +10,4 @@ test-results/
 .astro-dev.*.log
 .git.broken-*/
 homepage-demo*.png
+.worktrees/
