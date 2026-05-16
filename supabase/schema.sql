@@ -50,7 +50,8 @@ create table public.photos (
   lens text,
   sort_order integer not null default 0,
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  unique (gallery_id, display_path)
 );
 
 alter table public.galleries
@@ -116,4 +117,4 @@ insert into storage.buckets (id, name, public)
 values
   ('display', 'display', true),
   ('originals', 'originals', false)
-on conflict (id) do nothing;
+on conflict (id) do update set name = excluded.name, public = excluded.public;
