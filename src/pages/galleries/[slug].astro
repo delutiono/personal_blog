@@ -4,6 +4,8 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import Lightbox from "../../components/Lightbox.astro";
 import PhotoGrid from "../../components/PhotoGrid.astro";
 
+export const prerender = true;
+
 export async function getStaticPaths() {
   const galleries = await getCollection("galleries");
   return galleries.map((gallery) => ({ params: { slug: gallery.id }, props: { gallery } }));
