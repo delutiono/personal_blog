@@ -11,18 +11,26 @@ export function createCmsBrowserClient() {
   return createBrowserClient(supabaseUrl, publishableKey);
 }
 
-export function createCmsServerClient(request: Request, cookies: AstroCookies) {
+export function createCmsServerClient(request: Request, cookies: AstroCookies, responseHeaders?: Headers) {
+  const cookieOverlay = new Map(
+    parseCookieHeader(request.headers.get("Cookie") ?? "").map((cookie) => [cookie.name, cookie.value ?? ""]),
+  );
+
   return createServerClient(supabaseUrl, publishableKey, {
     cookies: {
       getAll() {
-        return parseCookieHeader(request.headers.get("Cookie") ?? "").map((cookie) => ({
-          name: cookie.name,
-          value: cookie.value ?? "",
-        }));
+        return Array.from(cookieOverlay.entries()).map(([name, value]) => ({ name, value }));
       },
-      setAll(cookieList) {
+      setAll(cookieList, headersToSet) {
         for (const cookie of cookieList) {
+          cookieOverlay.set(cookie.name, cookie.value);
           cookies.set(cookie.name, cookie.value, { path: "/", ...cookie.options });
+        }
+
+        if (responseHeaders) {
+          for (const [name, value] of Object.entries(headersToSet)) {
+            responseHeaders.set(name, value);
+          }
         }
       },
     } satisfies CookieMethodsServer,
@@ -39,6 +47,7 @@ export function createCmsAdminClient() {
 }
 
 export function makeSetCookieHeader(name: string, value: string): string {
+  // For non-Supabase manual response cookies only; Supabase auth cookies flow through createCmsServerClient.
   return serializeCookieHeader(name, value, {
     path: "/",
     httpOnly: true,
