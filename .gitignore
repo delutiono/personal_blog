@@ -11,3 +11,4 @@ test-results/
 .git.broken-*/
 homepage-demo*.png
 .worktrees/
+.vercel/
