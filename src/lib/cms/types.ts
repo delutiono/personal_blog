@@ -40,7 +40,7 @@ export interface CmsPhoto {
   title: string;
   caption: string;
   alt: string;
-  originalPath: string;
+  originalPath: string | null;
   displayPath: string;
   thumbnailPath: string;
   capturedAt: string | null;
