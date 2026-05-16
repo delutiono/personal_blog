@@ -72,7 +72,7 @@ create table if not exists public.photos (
   sort_order integer not null default 0,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  unique (gallery_id, display_path)
+  constraint photos_gallery_display_unique unique (gallery_id, display_path)
 );
 
 do $$
@@ -80,7 +80,21 @@ begin
   if not exists (
     select 1
     from pg_constraint
+    where conname = 'photos_gallery_display_unique'
+      and conrelid = 'public.photos'::regclass
+  ) then
+    alter table public.photos
+      add constraint photos_gallery_display_unique unique (gallery_id, display_path);
+  end if;
+end $$;
+
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_constraint
     where conname = 'galleries_cover_photo_fk'
+      and conrelid = 'public.galleries'::regclass
   ) then
     alter table public.galleries
       add constraint galleries_cover_photo_fk
