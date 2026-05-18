@@ -1,9 +1,9 @@
 ---
-import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { sortByDateDesc } from "../../lib/content";
+import { createPageRepository } from "../../lib/cms/page-data";
 import { withBase } from "../../lib/urls";
-const entries = sortByDateDesc(await getCollection("notes"));
+
+const entries = await createPageRepository().listPublishedPosts("note");
 ---
 <BaseLayout title="笔记 | 高山之上">
   <section class="container section">
@@ -11,8 +11,8 @@ const entries = sortByDateDesc(await getCollection("notes"));
     <h1>知识笔记</h1>
     {entries.map((entry) => (
       <article class="listing">
-        <p>{entry.data.topic} / {entry.data.date}</p>
-        <h2><a href={withBase(`/notes/${entry.id}/`)}>{entry.data.title}</a></h2>
+        <p>{entry.publishedAt}</p>
+        <h2><a href={withBase(`/notes/${entry.slug}/`)}>{entry.title}</a></h2>
       </article>
     ))}
   </section>

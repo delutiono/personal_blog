@@ -1,24 +1,29 @@
 ---
-import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Lightbox from "../../components/Lightbox.astro";
 import PhotoGrid from "../../components/PhotoGrid.astro";
+import { createPageRepository } from "../../lib/cms/page-data";
 
-export const prerender = true;
+const slug = Astro.params.slug;
 
-export async function getStaticPaths() {
-  const galleries = await getCollection("galleries");
-  return galleries.map((gallery) => ({ params: { slug: gallery.id }, props: { gallery } }));
+if (!slug) {
+  return Astro.redirect("/galleries/");
 }
 
-const { gallery } = Astro.props;
+const galleryWithPhotos = await createPageRepository().getPublishedGalleryBySlug(slug);
+
+if (!galleryWithPhotos) {
+  return Astro.redirect("/galleries/");
+}
+
+const { gallery, photos } = galleryWithPhotos;
 ---
-<BaseLayout title={`${gallery.data.title} | 高山之上`} description={gallery.data.summary}>
+<BaseLayout title={`${gallery.title} | 高山之上`} description={gallery.summary}>
   <article class="container section">
-    <p class="eyebrow">{gallery.data.location} / {gallery.data.date}</p>
-    <h1>{gallery.data.title}</h1>
-    <p class="summary">{gallery.data.summary}</p>
-    <PhotoGrid photos={gallery.data.photos} />
+    <p class="eyebrow">{gallery.location} / {gallery.date}</p>
+    <h1>{gallery.title}</h1>
+    <p class="summary">{gallery.summary}</p>
+    <PhotoGrid photos={photos} />
   </article>
   <Lightbox />
 </BaseLayout>
