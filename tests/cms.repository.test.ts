@@ -1,0 +1,21 @@
+import { describe, expect, it } from "vitest";
+import { createFixtureCmsRepository } from "../src/lib/cms/fixtures";
+
+describe("CMS repository", () => {
+  it("returns only published posts for public lists", async () => {
+    const repo = createFixtureCmsRepository();
+    const posts = await repo.listPublishedPosts("journal");
+    expect(posts.map((post) => post.slug)).toEqual(["first-photo-walk"]);
+  });
+
+  it("returns gallery photos sorted by sort order", async () => {
+    const repo = createFixtureCmsRepository();
+    const gallery = await repo.getPublishedGalleryBySlug("shanghai-night");
+    expect(gallery?.photos.map((photo) => photo.title)).toEqual(["外滩远望"]);
+  });
+
+  it("returns null for draft public lookups", async () => {
+    const repo = createFixtureCmsRepository();
+    await expect(repo.getPublishedPostBySlug("journal", "draft-note")).resolves.toBeNull();
+  });
+});
