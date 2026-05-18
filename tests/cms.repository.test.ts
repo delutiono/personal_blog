@@ -11,7 +11,7 @@ describe("CMS repository", () => {
   it("returns gallery photos sorted by sort order", async () => {
     const repo = createFixtureCmsRepository();
     const gallery = await repo.getPublishedGalleryBySlug("shanghai-night");
-    expect(gallery?.photos.map((photo) => photo.title)).toEqual(["外滩远望"]);
+    expect(gallery?.photos.map((photo) => photo.title)).toEqual(["外滩远望", "浦东灯影"]);
   });
 
   it("returns null for draft public lookups", async () => {

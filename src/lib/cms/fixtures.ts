@@ -55,6 +55,22 @@ export const fixtureGalleries: CmsGallery[] = [
 
 export const fixturePhotos: CmsPhoto[] = [
   {
+    id: "55555555-5555-4555-8555-555555555555",
+    galleryId: "33333333-3333-4333-8333-333333333333",
+    title: "浦东灯影",
+    caption: "Lights reflected along the Pudong skyline.",
+    alt: "Pudong skyline lights over the river",
+    originalPath: "/originals/shanghai-night/pudong.raw",
+    displayPath: "/display/shanghai-night/pudong.jpg",
+    thumbnailPath: "/display/shanghai-night/pudong-thumb.jpg",
+    capturedAt: "2026-05-16",
+    camera: "Fujifilm X100V",
+    lens: "23mm",
+    sortOrder: 1,
+    createdAt: now,
+    updatedAt: now,
+  },
+  {
     id: "44444444-4444-4444-8444-444444444444",
     galleryId: "33333333-3333-4333-8333-333333333333",
     title: "外滩远望",
