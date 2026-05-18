@@ -22,7 +22,11 @@ export const POST: APIRoute = async ({ request, cookies }) => {
 
   if (error || !isAdminEmail(data.user?.email)) {
     if (!error) {
-      await supabase.auth.signOut();
+      const { error: signOutError } = await supabase.auth.signOut();
+
+      if (signOutError) {
+        return new Response("登录状态清理失败", { status: 500, headers: responseHeaders });
+      }
     }
 
     return new Response("邮箱或密码错误", { status: 401, headers: responseHeaders });
