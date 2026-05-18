@@ -122,7 +122,8 @@ export function createFixtureCmsRepository(): CmsRepository {
         gallery,
         photos: fixturePhotos
           .filter((photo) => photo.galleryId === gallery.id)
-          .toSorted((left, right) => left.sortOrder - right.sortOrder),
+          .toSorted((left, right) => left.sortOrder - right.sortOrder)
+          .map((photo) => ({ ...photo, originalPath: null })),
       };
     },
   };

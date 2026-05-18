@@ -14,6 +14,12 @@ describe("CMS repository", () => {
     expect(gallery?.photos.map((photo) => photo.title)).toEqual(["外滩远望", "浦东灯影"]);
   });
 
+  it("hides original paths for public gallery photos", async () => {
+    const repo = createFixtureCmsRepository();
+    const gallery = await repo.getPublishedGalleryBySlug("shanghai-night");
+    expect(gallery?.photos.map((photo) => photo.originalPath)).toEqual([null, null]);
+  });
+
   it("returns null for draft public lookups", async () => {
     const repo = createFixtureCmsRepository();
     await expect(repo.getPublishedPostBySlug("journal", "draft-note")).resolves.toBeNull();
