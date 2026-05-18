@@ -10,7 +10,7 @@ export function isAdminEmail(email: string | null | undefined, adminEmail = impo
   return email.trim().toLowerCase() === adminEmail.trim().toLowerCase();
 }
 
-export async function getCurrentUser(request: Request, cookies: AstroCookies, responseHeaders?: Headers) {
+export async function getCurrentUser(request: Request, cookies: AstroCookies, responseHeaders: Headers) {
   const { data, error } = await createCmsServerClient(request, cookies, responseHeaders).auth.getUser();
 
   if (error) {
@@ -23,7 +23,7 @@ export async function getCurrentUser(request: Request, cookies: AstroCookies, re
 export async function requireAdmin(
   request: Request,
   cookies: AstroCookies,
-  responseHeaders?: Headers,
+  responseHeaders: Headers,
 ): Promise<{ email: string }> {
   const user = await getCurrentUser(request, cookies, responseHeaders);
 

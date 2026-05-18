@@ -1,4 +1,4 @@
-import { createBrowserClient, createServerClient, parseCookieHeader, serializeCookieHeader } from "@supabase/ssr";
+import { createServerClient, parseCookieHeader, serializeCookieHeader } from "@supabase/ssr";
 import type { CookieMethodsServer } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import type { AstroCookies } from "astro";
@@ -7,11 +7,7 @@ const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL;
 const publishableKey = import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 const secretKey = import.meta.env.SUPABASE_SECRET_KEY;
 
-export function createCmsBrowserClient() {
-  return createBrowserClient(supabaseUrl, publishableKey);
-}
-
-export function createCmsServerClient(request: Request, cookies: AstroCookies, responseHeaders?: Headers) {
+export function createCmsServerClient(request: Request, cookies: AstroCookies, responseHeaders: Headers) {
   const cookieOverlay = new Map(
     parseCookieHeader(request.headers.get("Cookie") ?? "").map((cookie) => [cookie.name, cookie.value ?? ""]),
   );
@@ -27,10 +23,8 @@ export function createCmsServerClient(request: Request, cookies: AstroCookies, r
           cookies.set(cookie.name, cookie.value, { path: "/", ...cookie.options });
         }
 
-        if (responseHeaders) {
-          for (const [name, value] of Object.entries(headersToSet)) {
-            responseHeaders.set(name, value);
-          }
+        for (const [name, value] of Object.entries(headersToSet)) {
+          responseHeaders.set(name, value);
         }
       },
     } satisfies CookieMethodsServer,
