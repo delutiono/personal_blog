@@ -9,7 +9,11 @@ function redirectWithHeaders(location: string, headers: Headers) {
 export const POST: APIRoute = async ({ request, cookies }) => {
   const responseHeaders = new Headers();
   const supabase = createCmsServerClient(request, cookies, responseHeaders);
-  await supabase.auth.signOut();
+  const { error } = await supabase.auth.signOut();
+
+  if (error) {
+    return new Response("退出失败", { status: 500, headers: responseHeaders });
+  }
 
   return redirectWithHeaders("/admin/login/", responseHeaders);
 };

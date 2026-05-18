@@ -4,8 +4,12 @@ import { requireAdmin } from "../../lib/cms/auth";
 
 try {
   await requireAdmin(Astro.request, Astro.cookies, Astro.response.headers);
-} catch {
-  return Astro.redirect("/admin/login/");
+} catch (error) {
+  if (error instanceof Response && error.status === 403) {
+    return Astro.redirect("/admin/login/");
+  }
+
+  throw error;
 }
 ---
 <AdminLayout title="后台 | 高山之上">

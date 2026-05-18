@@ -16,16 +16,16 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     return new Response("邮箱和密码必填", { status: 400 });
   }
 
-  if (!isAdminEmail(email)) {
-    return new Response("该邮箱不是管理员", { status: 403 });
-  }
-
   const responseHeaders = new Headers();
   const supabase = createCmsServerClient(request, cookies, responseHeaders);
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
 
-  if (error) {
-    return new Response(error.message, { status: 401, headers: responseHeaders });
+  if (error || !isAdminEmail(data.user?.email)) {
+    if (!error) {
+      await supabase.auth.signOut();
+    }
+
+    return new Response("邮箱或密码错误", { status: 401, headers: responseHeaders });
   }
 
   return redirectWithHeaders("/admin/", responseHeaders);
