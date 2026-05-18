@@ -1,23 +1,24 @@
 ---
 import ArticleLayout from "../../layouts/ArticleLayout.astro";
 import ArticleBody from "../../components/ArticleBody.astro";
+import { formatCmsDate } from "../../lib/cms/display";
 import { renderMarkdown } from "../../lib/cms/markdown";
 import { createPageRepository } from "../../lib/cms/page-data";
 
 const slug = Astro.params.slug;
 
 if (!slug) {
-  return Astro.redirect("/notes/");
+  return new Response("Not found", { status: 404 });
 }
 
 const entry = await createPageRepository().getPublishedPostBySlug("note", slug);
 
 if (!entry) {
-  return Astro.redirect("/notes/");
+  return new Response("Not found", { status: 404 });
 }
 
 const html = renderMarkdown(entry.bodyMarkdown);
 ---
-<ArticleLayout title={entry.title} summary={entry.summary} date={entry.publishedAt}>
+<ArticleLayout title={entry.title} summary={entry.summary} date={formatCmsDate(entry.publishedAt)}>
   <ArticleBody html={html} />
 </ArticleLayout>

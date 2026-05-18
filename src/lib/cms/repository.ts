@@ -14,7 +14,7 @@ type PostRow = {
   title: string;
   slug: string;
   summary: string;
-  body_markdown: string;
+  body_markdown?: string;
   tags: string[] | null;
   cover_image_path: string | null;
   status: CmsPost["status"];
@@ -56,6 +56,14 @@ type PublishedPhotoRow = {
   updated_at: string;
 };
 
+const postListSelect =
+  "id,type,title,slug,summary,tags,cover_image_path,status,published_at,created_at,updated_at";
+const postDetailSelect = `${postListSelect},body_markdown`;
+const gallerySelect =
+  "id,title,slug,summary,location,date,tags,cover_photo_id,cover_image_path,status,sort_order,published_at,created_at,updated_at";
+const publishedPhotoSelect =
+  "id,gallery_id,title,caption,alt,display_path,thumbnail_path,captured_at,camera,lens,sort_order,created_at,updated_at";
+
 function mapPost(row: PostRow): CmsPost {
   return {
     id: row.id,
@@ -63,7 +71,7 @@ function mapPost(row: PostRow): CmsPost {
     title: row.title,
     slug: row.slug,
     summary: row.summary,
-    bodyMarkdown: row.body_markdown,
+    bodyMarkdown: row.body_markdown ?? "",
     tags: row.tags ?? [],
     coverImagePath: row.cover_image_path,
     status: row.status,
@@ -120,7 +128,7 @@ function throwIfError(error: unknown): void {
 export function createSupabaseCmsRepository(supabase: SupabaseClient): CmsRepository {
   return {
     async listPublishedPosts(type) {
-      let query = supabase.from("posts").select("*").eq("status", "published").order("published_at", {
+      let query = supabase.from("posts").select(postListSelect).eq("status", "published").order("published_at", {
         ascending: false,
       });
 
@@ -137,7 +145,7 @@ export function createSupabaseCmsRepository(supabase: SupabaseClient): CmsReposi
     async getPublishedPostBySlug(type, slug) {
       const { data, error } = await supabase
         .from("posts")
-        .select("*")
+        .select(postDetailSelect)
         .eq("status", "published")
         .eq("type", type)
         .eq("slug", slug)
@@ -150,7 +158,7 @@ export function createSupabaseCmsRepository(supabase: SupabaseClient): CmsReposi
     async listPublishedGalleries() {
       const { data, error } = await supabase
         .from("galleries")
-        .select("*")
+        .select(gallerySelect)
         .eq("status", "published")
         .order("date", { ascending: false });
       throwIfError(error);
@@ -161,7 +169,7 @@ export function createSupabaseCmsRepository(supabase: SupabaseClient): CmsReposi
     async getPublishedGalleryBySlug(slug) {
       const { data: galleryData, error: galleryError } = await supabase
         .from("galleries")
-        .select("*")
+        .select(gallerySelect)
         .eq("status", "published")
         .eq("slug", slug)
         .maybeSingle();
@@ -174,7 +182,7 @@ export function createSupabaseCmsRepository(supabase: SupabaseClient): CmsReposi
       const gallery = mapGallery(galleryData as GalleryRow);
       const { data: photosData, error: photosError } = await supabase
         .from("published_photos")
-        .select("*")
+        .select(publishedPhotoSelect)
         .eq("gallery_id", gallery.id)
         .order("sort_order", { ascending: true });
       throwIfError(photosError);

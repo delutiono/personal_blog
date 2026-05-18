@@ -7,13 +7,13 @@ import { createPageRepository } from "../../lib/cms/page-data";
 const slug = Astro.params.slug;
 
 if (!slug) {
-  return Astro.redirect("/galleries/");
+  return new Response("Not found", { status: 404 });
 }
 
 const galleryWithPhotos = await createPageRepository().getPublishedGalleryBySlug(slug);
 
 if (!galleryWithPhotos) {
-  return Astro.redirect("/galleries/");
+  return new Response("Not found", { status: 404 });
 }
 
 const { gallery, photos } = galleryWithPhotos;

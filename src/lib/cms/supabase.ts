@@ -40,6 +40,15 @@ export function createCmsAdminClient() {
   });
 }
 
+export function createCmsPublicClient() {
+  return createClient(supabaseUrl, publishableKey, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+    },
+  });
+}
+
 export function makeSetCookieHeader(name: string, value: string): string {
   // For non-Supabase manual response cookies only; Supabase auth cookies flow through createCmsServerClient.
   return serializeCookieHeader(name, value, {

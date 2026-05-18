@@ -8,6 +8,18 @@ describe("CMS repository", () => {
     expect(posts.map((post) => post.slug)).toEqual(["first-photo-walk"]);
   });
 
+  it("omits post bodies from public lists", async () => {
+    const repo = createFixtureCmsRepository();
+    const posts = await repo.listPublishedPosts("journal");
+    expect(posts.map((post) => post.bodyMarkdown)).toEqual([""]);
+  });
+
+  it("returns post bodies for public detail lookups", async () => {
+    const repo = createFixtureCmsRepository();
+    const post = await repo.getPublishedPostBySlug("journal", "first-photo-walk");
+    expect(post?.bodyMarkdown).toBe("Published notes from a photo walk.");
+  });
+
   it("returns gallery photos sorted by sort order", async () => {
     const repo = createFixtureCmsRepository();
     const gallery = await repo.getPublishedGalleryBySlug("shanghai-night");

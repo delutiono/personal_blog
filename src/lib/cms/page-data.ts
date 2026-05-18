@@ -1,6 +1,6 @@
 import { createSupabaseCmsRepository } from "./repository";
-import { createCmsAdminClient } from "./supabase";
+import { createCmsPublicClient } from "./supabase";
 
 export function createPageRepository() {
-  return createSupabaseCmsRepository(createCmsAdminClient());
+  return createSupabaseCmsRepository(createCmsPublicClient());
 }

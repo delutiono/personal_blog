@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { formatCmsDate } from "../../lib/cms/display";
 import { createPageRepository } from "../../lib/cms/page-data";
 import { withBase } from "../../lib/urls";
 
@@ -11,7 +12,7 @@ const entries = await createPageRepository().listPublishedPosts("journal");
     <h1>随笔与照片故事</h1>
     {entries.map((entry) => (
       <article class="listing">
-        <p>{entry.publishedAt}</p>
+        <p>{formatCmsDate(entry.publishedAt)}</p>
         <h2><a href={withBase(`/journal/${entry.slug}/`)}>{entry.title}</a></h2>
         <span>{entry.summary}</span>
       </article>

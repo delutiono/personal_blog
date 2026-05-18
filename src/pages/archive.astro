@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { getCmsYear } from "../lib/cms/display";
 import { createPageRepository } from "../lib/cms/page-data";
 import { withBase } from "../lib/urls";
 
@@ -14,7 +15,7 @@ const items = [...journal, ...notes].toSorted((left, right) => {
 });
 const grouped = Array.from(
   items.reduce((years, entry) => {
-    const year = (entry.publishedAt ?? "").slice(0, 4);
+    const year = getCmsYear(entry.publishedAt);
     years.set(year, [...(years.get(year) ?? []), entry]);
     return years;
   }, new Map<string, typeof items>()),

@@ -98,7 +98,8 @@ export function createFixtureCmsRepository(): CmsRepository {
       return fixturePosts
         .filter((post) => post.status === "published")
         .filter((post) => (type ? post.type === type : true))
-        .toSorted(byPublishedAtDescending);
+        .toSorted(byPublishedAtDescending)
+        .map((post) => ({ ...post, bodyMarkdown: "" }));
     },
 
     async getPublishedPostBySlug(type: PostType, slug: string) {
