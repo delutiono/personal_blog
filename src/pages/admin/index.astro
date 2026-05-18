@@ -1,0 +1,14 @@
+---
+import AdminLayout from "../../components/admin/AdminLayout.astro";
+import { requireAdmin } from "../../lib/cms/auth";
+
+try {
+  await requireAdmin(Astro.request, Astro.cookies, Astro.response.headers);
+} catch {
+  return Astro.redirect("/admin/login/");
+}
+---
+<AdminLayout title="后台 | 高山之上">
+  <h1>内容工作台</h1>
+  <p>从左侧进入内容、相册、媒体和设置。</p>
+</AdminLayout>
