@@ -1,9 +1,10 @@
 ---
 import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
+import { site } from "../data/site";
 import "../styles/global.css";
 
-const { title = "高山之上", description = "一个记录光影、知识与爱的个人博客" } = Astro.props;
+const { title = site.title, description = site.description } = Astro.props;
 ---
 <!doctype html>
 <html lang="zh-CN">
