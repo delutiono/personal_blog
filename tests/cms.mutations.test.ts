@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CmsValidationError, saveGallery, savePost } from "../src/lib/cms/mutations";
+import { CmsValidationError, saveGallery, savePhotoRows, savePost } from "../src/lib/cms/mutations";
 import type { CmsPhoto, PostType } from "../src/lib/cms/types";
 
 type SavedRow = {
@@ -303,5 +303,50 @@ describe("CMS gallery mutations", () => {
 
     expect(calls.selectExisting).toEqual(["id", "existing-gallery"]);
     expect(calls.update?.published_at).toBe("2026-05-02T00:00:00.000Z");
+  });
+});
+
+describe("CMS photo mutations", () => {
+  it("scopes existing photo updates to the owning gallery", async () => {
+    const calls: string[][] = [];
+    const client = {
+      from(table: string) {
+        expect(table).toBe("photos");
+        return {
+          update(_row: unknown) {
+            return {
+              eq(column: string, value: string) {
+                calls.push([column, value]);
+                return this;
+              },
+              select(_columns: string) {
+                return {
+                  single: async () => ({ data: { id: "photo-1" }, error: null }),
+                };
+              },
+            };
+          },
+        };
+      },
+    };
+
+    await savePhotoRows(client as never, [
+      {
+        id: "photo-1",
+        galleryId: "gallery-1",
+        title: "Photo",
+        caption: "",
+        alt: "",
+        originalPath: null,
+        displayPath: "display/photo.jpg",
+        thumbnailPath: "display/photo-thumb.jpg",
+        sortOrder: 0,
+      },
+    ]);
+
+    expect(calls).toEqual([
+      ["id", "photo-1"],
+      ["gallery_id", "gallery-1"],
+    ]);
   });
 });

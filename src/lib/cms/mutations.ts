@@ -236,13 +236,19 @@ export async function saveGallery(supabase: SupabaseClient, input: GalleryInput)
 export async function savePhotoRows(supabase: SupabaseClient, inputs: PhotoInput[]): Promise<void> {
   for (const input of inputs) {
     if (input.id) {
-      const { error } = await supabase.from("photos").update(photoRow(input)).eq("id", input.id);
+      const { error } = await supabase
+        .from("photos")
+        .update(photoRow(input))
+        .eq("id", input.id)
+        .eq("gallery_id", input.galleryId)
+        .select("id")
+        .single();
 
       if (error) {
         throw error;
       }
     } else {
-      const { error } = await supabase.from("photos").insert(photoRow(input));
+      const { error } = await supabase.from("photos").insert(photoRow(input)).select("id").single();
 
       if (error) {
         throw error;

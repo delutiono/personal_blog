@@ -65,26 +65,31 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     .map((tag) => tag.trim())
     .filter(Boolean);
   const supabase = createCmsAdminClient();
+  const desiredStatus = form.get("intent")?.toString() === "publish" ? "published" : "draft";
+  const galleryInput = {
+    id,
+    title: form.get("title")?.toString() ?? "",
+    slug: form.get("slug")?.toString() ?? "",
+    summary: form.get("summary")?.toString() ?? "",
+    location: form.get("location")?.toString() ?? "",
+    date: form.get("date")?.toString() ?? "",
+    tags,
+    coverImagePath: form.get("coverImagePath")?.toString() || null,
+    status: desiredStatus,
+    photos: photoInputs,
+  } as const;
 
   try {
-    const galleryId = await saveGallery(supabase, {
-      id,
-      title: form.get("title")?.toString() ?? "",
-      slug: form.get("slug")?.toString() ?? "",
-      summary: form.get("summary")?.toString() ?? "",
-      location: form.get("location")?.toString() ?? "",
-      date: form.get("date")?.toString() ?? "",
-      tags,
-      coverImagePath: form.get("coverImagePath")?.toString() || null,
-      status: form.get("intent")?.toString() === "publish" ? "published" : "draft",
-      photos: photoInputs,
-    });
+    let galleryId = id;
 
-    await savePhotoRows(
-      supabase,
-      photoInputs.map((photo) => ({
+    if (!galleryId) {
+      galleryId = await saveGallery(supabase, { ...galleryInput, status: "draft", photos: [] });
+    }
+
+    const targetGalleryId = galleryId;
+    const scopedPhotos = photoInputs.map((photo) => ({
         id: photo.id.startsWith("new-") ? undefined : photo.id,
-        galleryId,
+        galleryId: targetGalleryId,
         title: photo.title,
         caption: photo.caption,
         alt: photo.alt,
@@ -92,8 +97,15 @@ export const POST: APIRoute = async ({ request, cookies }) => {
         displayPath: photo.displayPath,
         thumbnailPath: photo.thumbnailPath,
         sortOrder: photo.sortOrder,
-      })),
-    );
+      }));
+
+    if (desiredStatus === "published") {
+      await savePhotoRows(supabase, scopedPhotos);
+      galleryId = await saveGallery(supabase, { ...galleryInput, id: galleryId, status: "published" });
+    } else {
+      galleryId = await saveGallery(supabase, { ...galleryInput, id: galleryId, status: "draft" });
+      await savePhotoRows(supabase, scopedPhotos);
+    }
 
     return redirectWithHeaders(`/admin/galleries/${galleryId}/`, responseHeaders);
   } catch (error) {
