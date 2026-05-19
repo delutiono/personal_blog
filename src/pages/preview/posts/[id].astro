@@ -1,0 +1,36 @@
+---
+import ArticleBody from "../../../components/ArticleBody.astro";
+import ArticleLayout from "../../../layouts/ArticleLayout.astro";
+import { requireAdmin } from "../../../lib/cms/auth";
+import { renderMarkdown } from "../../../lib/cms/markdown";
+import { createCmsAdminClient } from "../../../lib/cms/supabase";
+
+try {
+  await requireAdmin(Astro.request, Astro.cookies, Astro.response.headers);
+} catch (error) {
+  if (error instanceof Response && error.status === 403) {
+    return Astro.redirect("/admin/login/");
+  }
+
+  throw error;
+}
+
+const { data: post, error } = await createCmsAdminClient()
+  .from("posts")
+  .select("*")
+  .eq("id", Astro.params.id)
+  .maybeSingle();
+
+if (error) {
+  throw error;
+}
+
+if (!post) {
+  return Astro.redirect("/admin/posts/");
+}
+
+const html = renderMarkdown(post.body_markdown ?? "");
+---
+<ArticleLayout title={`预览：${post.title}`} summary={post.summary} date={post.published_at ?? post.created_at}>
+  <ArticleBody html={html} />
+</ArticleLayout>

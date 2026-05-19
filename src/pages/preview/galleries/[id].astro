@@ -1,0 +1,64 @@
+---
+import Lightbox from "../../../components/Lightbox.astro";
+import PhotoGrid from "../../../components/PhotoGrid.astro";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { requireAdmin } from "../../../lib/cms/auth";
+import { createCmsAdminClient } from "../../../lib/cms/supabase";
+
+try {
+  await requireAdmin(Astro.request, Astro.cookies, Astro.response.headers);
+} catch (error) {
+  if (error instanceof Response && error.status === 403) {
+    return Astro.redirect("/admin/login/");
+  }
+
+  throw error;
+}
+
+const supabase = createCmsAdminClient();
+const { data: gallery, error } = await supabase.from("galleries").select("*").eq("id", Astro.params.id).maybeSingle();
+
+if (error) {
+  throw error;
+}
+
+if (!gallery) {
+  return Astro.redirect("/admin/galleries/");
+}
+
+const { data: photos, error: photosError } = await supabase
+  .from("photos")
+  .select("*")
+  .eq("gallery_id", gallery.id)
+  .order("sort_order", { ascending: true });
+
+if (photosError) {
+  throw photosError;
+}
+
+const mappedPhotos = (photos ?? []).map((photo) => ({
+  id: photo.id,
+  galleryId: photo.gallery_id,
+  title: photo.title,
+  caption: photo.caption,
+  alt: photo.alt,
+  originalPath: photo.original_path,
+  displayPath: photo.display_path,
+  thumbnailPath: photo.thumbnail_path,
+  capturedAt: photo.captured_at,
+  camera: photo.camera,
+  lens: photo.lens,
+  sortOrder: photo.sort_order,
+  createdAt: photo.created_at,
+  updatedAt: photo.updated_at,
+}));
+---
+<BaseLayout title={`预览：${gallery.title}`} description={gallery.summary}>
+  <article class="container section">
+    <p class="eyebrow">{gallery.location} / {gallery.date}</p>
+    <h1>{gallery.title}</h1>
+    <p class="summary">{gallery.summary}</p>
+    <PhotoGrid photos={mappedPhotos} />
+  </article>
+  <Lightbox />
+</BaseLayout>
