@@ -2,6 +2,13 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { CmsPost, ContentStatus, PostType } from "./types";
 import { assertPublishablePost, assertValidSlug, normalizeSlug } from "./validation";
 
+export class CmsValidationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "CmsValidationError";
+  }
+}
+
 export type PostInput = {
   id?: string;
   type: PostType;
@@ -32,14 +39,18 @@ function postRow(input: PostInput, publishedAt?: string | null) {
     updatedAt: now,
   };
 
-  if (!post.slug) {
-    throw new Error("Post slug is required");
-  }
+  try {
+    if (!post.slug) {
+      throw new Error("Post slug is required");
+    }
 
-  assertValidSlug(post.slug);
+    assertValidSlug(post.slug);
 
-  if (status === "published") {
-    assertPublishablePost(post);
+    if (status === "published") {
+      assertPublishablePost(post);
+    }
+  } catch (error) {
+    throw new CmsValidationError(error instanceof Error ? error.message : "Invalid post input");
   }
 
   return {

@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { requireAdmin } from "../../../lib/cms/auth";
-import { savePost } from "../../../lib/cms/mutations";
+import { CmsValidationError, savePost } from "../../../lib/cms/mutations";
 import { createCmsAdminClient } from "../../../lib/cms/supabase";
 import type { PostType } from "../../../lib/cms/types";
 
@@ -52,7 +52,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       status: form.get("intent")?.toString() === "publish" ? "published" : "draft",
     });
   } catch (error) {
-    if (error instanceof Error) {
+    if (error instanceof CmsValidationError) {
       return new Response(error.message, { status: 400, headers: responseHeaders });
     }
 

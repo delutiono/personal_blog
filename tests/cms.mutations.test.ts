@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { savePost } from "../src/lib/cms/mutations";
+import { CmsValidationError, savePost } from "../src/lib/cms/mutations";
 import type { PostType } from "../src/lib/cms/types";
 
 type SavedRow = {
@@ -107,7 +107,7 @@ describe("CMS post mutations", () => {
         bodyMarkdown: "",
         status: "published",
       }),
-    ).rejects.toThrow("Published posts require markdown body");
+    ).rejects.toThrow(CmsValidationError);
   });
 
   it("updates existing posts by id instead of inserting", async () => {
@@ -137,5 +137,31 @@ describe("CMS post mutations", () => {
 
     expect(calls.selectExisting).toEqual(["id", "existing-post"]);
     expect(calls.update?.published_at).toBe("2026-05-01T00:00:00.000Z");
+  });
+
+  it("rethrows persistence failures without converting them to validation errors", async () => {
+    const databaseError = new Error("database down");
+    const client = {
+      from() {
+        return {
+          insert(_row: SavedRow) {
+            return {
+              select(_columns: string) {
+                return {
+                  single: async () => ({ data: null, error: databaseError }),
+                };
+              },
+            };
+          },
+        };
+      },
+    };
+
+    await expect(
+      savePost(client as never, {
+        ...baseInput,
+        status: "draft",
+      }),
+    ).rejects.toBe(databaseError);
   });
 });
