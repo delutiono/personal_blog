@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { CmsValidationError, savePost } from "../src/lib/cms/mutations";
-import type { PostType } from "../src/lib/cms/types";
+import { CmsValidationError, saveGallery, savePost } from "../src/lib/cms/mutations";
+import type { CmsPhoto, PostType } from "../src/lib/cms/types";
 
 type SavedRow = {
   type: PostType;
@@ -163,5 +163,145 @@ describe("CMS post mutations", () => {
         status: "draft",
       }),
     ).rejects.toBe(databaseError);
+  });
+});
+
+type SavedGalleryRow = {
+  title: string;
+  slug: string;
+  summary: string;
+  location: string;
+  date: string;
+  tags: string[];
+  cover_image_path: string | null;
+  status: "draft" | "published";
+  published_at: string | null;
+};
+
+function createGalleriesClient(resultId = "gallery-1") {
+  const calls: {
+    insert?: SavedGalleryRow;
+    selectExisting?: [string, string];
+    update?: SavedGalleryRow;
+    eq?: [string, string];
+  } = {};
+
+  const response = {
+    select(_columns: string) {
+      return {
+        single: async () => ({ data: { id: resultId }, error: null }),
+      };
+    },
+  };
+
+  return {
+    calls,
+    client: {
+      from(table: string) {
+        expect(table).toBe("galleries");
+        return {
+          insert(row: SavedGalleryRow) {
+            calls.insert = row;
+            return response;
+          },
+          select(_columns: string) {
+            return {
+              eq(column: string, value: string) {
+                calls.selectExisting = [column, value];
+                return {
+                  maybeSingle: async () => ({
+                    data: { published_at: "2026-05-02T00:00:00.000Z" },
+                    error: null,
+                  }),
+                };
+              },
+            };
+          },
+          update(row: SavedGalleryRow) {
+            calls.update = row;
+            return {
+              eq(column: string, value: string) {
+                calls.eq = [column, value];
+                return response;
+              },
+            };
+          },
+        };
+      },
+    },
+  };
+}
+
+const galleryPhoto: CmsPhoto = {
+  id: "photo-1",
+  galleryId: "gallery-1",
+  title: "Photo",
+  caption: "",
+  alt: "Photo alt",
+  originalPath: null,
+  displayPath: "display/photo.jpg",
+  thumbnailPath: "display/photo-thumb.jpg",
+  capturedAt: null,
+  camera: null,
+  lens: null,
+  sortOrder: 0,
+  createdAt: "2026-05-19T00:00:00.000Z",
+  updatedAt: "2026-05-19T00:00:00.000Z",
+};
+
+const baseGalleryInput = {
+  title: " Shanghai Night ",
+  slug: "",
+  summary: " Summary ",
+  location: " Shanghai ",
+  date: "2026-05-19",
+  tags: ["city"],
+  coverImagePath: null,
+  photos: [galleryPhoto],
+};
+
+describe("CMS gallery mutations", () => {
+  it("inserts galleries with normalized fallback slug and trimmed fields", async () => {
+    const { client, calls } = createGalleriesClient("created-gallery");
+
+    const id = await saveGallery(client as never, {
+      ...baseGalleryInput,
+      status: "draft",
+    });
+
+    expect(id).toBe("created-gallery");
+    expect(calls.insert).toMatchObject({
+      title: "Shanghai Night",
+      slug: "shanghai-night",
+      summary: "Summary",
+      location: "Shanghai",
+      status: "draft",
+      published_at: null,
+    });
+  });
+
+  it("rejects publishing galleries without photos", async () => {
+    const { client } = createGalleriesClient();
+
+    await expect(
+      saveGallery(client as never, {
+        ...baseGalleryInput,
+        photos: [],
+        status: "published",
+      }),
+    ).rejects.toThrow(CmsValidationError);
+  });
+
+  it("preserves published timestamp when updating an already-published gallery", async () => {
+    const { client, calls } = createGalleriesClient("updated-gallery");
+
+    await saveGallery(client as never, {
+      ...baseGalleryInput,
+      id: "existing-gallery",
+      status: "published",
+    });
+
+    expect(calls.selectExisting).toEqual(["id", "existing-gallery"]);
+    expect(calls.update?.published_at).toBe("2026-05-02T00:00:00.000Z");
   });
 });

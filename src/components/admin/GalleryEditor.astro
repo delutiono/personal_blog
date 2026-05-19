@@ -1,0 +1,120 @@
+---
+import type { CmsGallery, CmsPhoto } from "../../lib/cms/types";
+
+const { gallery, photos = [] } = Astro.props as { gallery?: CmsGallery; photos?: CmsPhoto[] };
+---
+<form class="editor" method="post" action="/api/admin/galleries">
+  {gallery && <input type="hidden" name="id" value={gallery.id} />}
+  <section>
+    <h2>图库信息</h2>
+    <label>
+      标题
+      <input name="title" value={gallery?.title ?? ""} required />
+    </label>
+    <label>
+      Slug
+      <input name="slug" value={gallery?.slug ?? ""} />
+    </label>
+    <label>
+      摘要
+      <textarea name="summary">{gallery?.summary ?? ""}</textarea>
+    </label>
+    <label>
+      地点
+      <input name="location" value={gallery?.location ?? ""} />
+    </label>
+    <label>
+      日期
+      <input name="date" type="date" value={gallery?.date ?? new Date().toISOString().slice(0, 10)} required />
+    </label>
+    <label>
+      标签
+      <input name="tags" value={(gallery?.tags ?? []).join(", ")} />
+    </label>
+    <label>
+      封面图路径
+      <input name="coverImagePath" value={gallery?.coverImagePath ?? ""} />
+    </label>
+  </section>
+
+  <section>
+    <h2>照片</h2>
+    <div class="photos">
+      {
+        photos.map((photo) => (
+          <fieldset>
+            <input type="hidden" name="photoId[]" value={photo.id} />
+            <label>标题<input name="photoTitle[]" value={photo.title} /></label>
+            <label>说明<textarea name="photoCaption[]">{photo.caption}</textarea></label>
+            <label>Alt<input name="photoAlt[]" value={photo.alt} /></label>
+            <label>展示图路径<input name="photoDisplayPath[]" value={photo.displayPath} /></label>
+            <label>缩略图路径<input name="photoThumbnailPath[]" value={photo.thumbnailPath} /></label>
+            <label>原图路径<input name="photoOriginalPath[]" value={photo.originalPath ?? ""} /></label>
+            <label>排序<input name="photoSortOrder[]" type="number" value={photo.sortOrder} /></label>
+          </fieldset>
+        ))
+      }
+      <fieldset>
+        <input type="hidden" name="photoId[]" value="" />
+        <label>标题<input name="photoTitle[]" /></label>
+        <label>说明<textarea name="photoCaption[]"></textarea></label>
+        <label>Alt<input name="photoAlt[]" /></label>
+        <label>展示图路径<input name="photoDisplayPath[]" /></label>
+        <label>缩略图路径<input name="photoThumbnailPath[]" /></label>
+        <label>原图路径<input name="photoOriginalPath[]" /></label>
+        <label>排序<input name="photoSortOrder[]" type="number" value={photos.length} /></label>
+      </fieldset>
+    </div>
+  </section>
+
+  <div class="actions">
+    <button name="intent" value="draft" type="submit">保存草稿</button>
+    <button name="intent" value="publish" type="submit">发布</button>
+    {gallery && <a href={`/preview/galleries/${gallery.id}/`}>预览</a>}
+  </div>
+</form>
+<style>
+  .editor,
+  section,
+  fieldset {
+    display: grid;
+    gap: 14px;
+  }
+
+  .editor {
+    max-width: 980px;
+  }
+
+  h2 {
+    font-size: 1.2rem;
+    margin: 20px 0 0;
+  }
+
+  label {
+    display: grid;
+    gap: 6px;
+  }
+
+  input,
+  textarea,
+  button {
+    font: inherit;
+    padding: 10px 12px;
+  }
+
+  fieldset {
+    border: 1px solid #deded6;
+    padding: 16px;
+  }
+
+  .actions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  button {
+    cursor: pointer;
+  }
+</style>
