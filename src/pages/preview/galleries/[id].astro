@@ -29,7 +29,7 @@ const { data: photos, error: photosError } = await supabase
   .order("sort_order", { ascending: true });
 
 if (photosError) {
-  throw photosError;
+  return Astro.redirect("/admin/galleries/");
 }
 
 const mappedPhotos = (photos ?? []).map((photo) => ({
