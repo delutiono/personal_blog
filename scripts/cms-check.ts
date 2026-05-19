@@ -1,5 +1,4 @@
 import { createClient } from "@supabase/supabase-js";
-import { fixtureGalleries, fixturePhotos, fixturePosts } from "../src/lib/cms/fixtures";
 import type { CmsGallery, CmsPhoto, CmsPost } from "../src/lib/cms/types";
 
 type CmsSnapshot = {
@@ -53,20 +52,12 @@ export function collectCmsCheckFailures(snapshot: CmsSnapshot): string[] {
   return failures;
 }
 
-function localSnapshot(): CmsSnapshot {
-  return {
-    posts: fixturePosts.map((post) => ({ type: post.type, slug: post.slug })),
-    galleries: fixtureGalleries.map((gallery) => ({ id: gallery.id, slug: gallery.slug })),
-    photos: fixturePhotos.map((photo) => ({ galleryId: photo.galleryId, displayPath: photo.displayPath })),
-  };
-}
-
 async function remoteSnapshot(): Promise<CmsSnapshot> {
   const supabaseUrl = process.env.PUBLIC_SUPABASE_URL;
   const secretKey = process.env.SUPABASE_SECRET_KEY;
 
   if (!supabaseUrl || !secretKey) {
-    return localSnapshot();
+    throw new Error("Missing Supabase check environment variables");
   }
 
   const supabase = createClient(supabaseUrl, secretKey, {
