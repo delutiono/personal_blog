@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { requireAdmin } from "../../../lib/cms/auth";
+import { parseIndexedInteger } from "../../../lib/cms/forms";
 import { CmsValidationError, savePhotoRows } from "../../../lib/cms/mutations";
 import { createCmsAdminClient } from "../../../lib/cms/supabase";
 
@@ -54,7 +55,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
           originalPath: originalPaths[index] || null,
           displayPath,
           thumbnailPath: thumbnailPaths[index] ?? "",
-          sortOrder: Number.parseInt(sortOrders[index] ?? `${index}`, 10) || index,
+          sortOrder: parseIndexedInteger(sortOrders[index], index),
         }))
         .filter((photo) => photo.title || photo.displayPath || photo.thumbnailPath),
     );

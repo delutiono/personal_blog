@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { requireAdmin } from "../../../lib/cms/auth";
+import { parseIndexedInteger } from "../../../lib/cms/forms";
 import { CmsValidationError, saveGallery, savePhotoRows } from "../../../lib/cms/mutations";
 import { createCmsAdminClient } from "../../../lib/cms/supabase";
 import type { CmsPhoto } from "../../../lib/cms/types";
@@ -36,7 +37,7 @@ function parsePhotoInputs(form: FormData, galleryId: string): CmsPhoto[] {
       capturedAt: null,
       camera: null,
       lens: null,
-      sortOrder: Number.parseInt(sortOrders[index] ?? `${index}`, 10) || index,
+      sortOrder: parseIndexedInteger(sortOrders[index], index),
       createdAt: "",
       updatedAt: "",
     }))
