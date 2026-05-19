@@ -18,11 +18,7 @@ try {
 const supabase = createCmsAdminClient();
 const { data: gallery, error } = await supabase.from("galleries").select("*").eq("id", Astro.params.id).maybeSingle();
 
-if (error) {
-  throw error;
-}
-
-if (!gallery) {
+if (error || !gallery) {
   return Astro.redirect("/admin/galleries/");
 }
 

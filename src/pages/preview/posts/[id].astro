@@ -21,11 +21,7 @@ const { data: post, error } = await createCmsAdminClient()
   .eq("id", Astro.params.id)
   .maybeSingle();
 
-if (error) {
-  throw error;
-}
-
-if (!post) {
+if (error || !post) {
   return Astro.redirect("/admin/posts/");
 }
 
