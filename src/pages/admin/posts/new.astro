@@ -1,0 +1,19 @@
+---
+import AdminLayout from "../../../components/admin/AdminLayout.astro";
+import PostEditor from "../../../components/admin/PostEditor.astro";
+import { requireAdmin } from "../../../lib/cms/auth";
+
+try {
+  await requireAdmin(Astro.request, Astro.cookies, Astro.response.headers);
+} catch (error) {
+  if (error instanceof Response && error.status === 403) {
+    return Astro.redirect("/admin/login/");
+  }
+
+  throw error;
+}
+---
+<AdminLayout title="新建内容 | 高山之上">
+  <h1>新建内容</h1>
+  <PostEditor />
+</AdminLayout>

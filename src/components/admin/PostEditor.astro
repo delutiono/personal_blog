@@ -1,0 +1,83 @@
+---
+import type { CmsPost } from "../../lib/cms/types";
+
+const { post } = Astro.props as { post?: CmsPost };
+---
+<form class="editor" method="post" action="/api/admin/posts">
+  {post && <input type="hidden" name="id" value={post.id} />}
+  <label>
+    标题
+    <input name="title" value={post?.title ?? ""} required />
+  </label>
+  <label>
+    Slug
+    <input name="slug" value={post?.slug ?? ""} />
+  </label>
+  <label>
+    类型
+    <select name="type">
+      <option value="journal" selected={post?.type !== "note"}>随笔</option>
+      <option value="note" selected={post?.type === "note"}>笔记</option>
+    </select>
+  </label>
+  <label>
+    摘要
+    <textarea name="summary">{post?.summary ?? ""}</textarea>
+  </label>
+  <label>
+    标签
+    <input name="tags" value={(post?.tags ?? []).join(", ")} />
+  </label>
+  <label>
+    封面图路径
+    <input name="coverImagePath" value={post?.coverImagePath ?? ""} />
+  </label>
+  <label>
+    Markdown 正文
+    <textarea class="markdown" name="bodyMarkdown" required>{post?.bodyMarkdown ?? ""}</textarea>
+  </label>
+  <div class="actions">
+    <button name="intent" value="draft" type="submit">保存草稿</button>
+    <button name="intent" value="publish" type="submit">发布</button>
+    {post && <a href={`/preview/posts/${post.id}/`}>预览</a>}
+  </div>
+</form>
+<style>
+  .editor {
+    display: grid;
+    gap: 14px;
+    max-width: 920px;
+  }
+
+  label {
+    display: grid;
+    gap: 6px;
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+    padding: 10px 12px;
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  .markdown {
+    min-height: 360px;
+  }
+
+  .actions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  button {
+    cursor: pointer;
+  }
+</style>
