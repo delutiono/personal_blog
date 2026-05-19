@@ -17,6 +17,7 @@ type SavedRow = {
 function createPostsClient(resultId = "post-1") {
   const calls: {
     insert?: SavedRow;
+    selectExisting?: [string, string];
     update?: SavedRow;
     eq?: [string, string];
   } = {};
@@ -38,6 +39,19 @@ function createPostsClient(resultId = "post-1") {
           insert(row: SavedRow) {
             calls.insert = row;
             return response;
+          },
+          select(_columns: string) {
+            return {
+              eq(column: string, value: string) {
+                calls.selectExisting = [column, value];
+                return {
+                  maybeSingle: async () => ({
+                    data: { published_at: "2026-05-01T00:00:00.000Z" },
+                    error: null,
+                  }),
+                };
+              },
+            };
           },
           update(row: SavedRow) {
             calls.update = row;
@@ -110,5 +124,18 @@ describe("CMS post mutations", () => {
     expect(calls.update?.slug).toBe("custom-slug");
     expect(calls.insert).toBeUndefined();
     expect(calls.eq).toEqual(["id", "existing-post"]);
+  });
+
+  it("preserves published timestamp when updating an already-published post", async () => {
+    const { client, calls } = createPostsClient("updated-post");
+
+    await savePost(client as never, {
+      ...baseInput,
+      id: "existing-post",
+      status: "published",
+    });
+
+    expect(calls.selectExisting).toEqual(["id", "existing-post"]);
+    expect(calls.update?.published_at).toBe("2026-05-01T00:00:00.000Z");
   });
 });

@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { CmsPost, ContentStatus, PostType } from "./types";
-import { assertPublishablePost, normalizeSlug } from "./validation";
+import { assertPublishablePost, assertValidSlug, normalizeSlug } from "./validation";
 
 export type PostInput = {
   id?: string;
@@ -14,7 +14,7 @@ export type PostInput = {
   status: ContentStatus;
 };
 
-function postRow(input: PostInput) {
+function postRow(input: PostInput, publishedAt?: string | null) {
   const status = input.status;
   const now = new Date().toISOString();
   const post: CmsPost = {
@@ -27,10 +27,16 @@ function postRow(input: PostInput) {
     tags: input.tags,
     coverImagePath: input.coverImagePath,
     status,
-    publishedAt: status === "published" ? now : null,
+    publishedAt: status === "published" ? (publishedAt ?? now) : null,
     createdAt: now,
     updatedAt: now,
   };
+
+  if (!post.slug) {
+    throw new Error("Post slug is required");
+  }
+
+  assertValidSlug(post.slug);
 
   if (status === "published") {
     assertPublishablePost(post);
@@ -49,9 +55,26 @@ function postRow(input: PostInput) {
   };
 }
 
+async function getExistingPostPublishedAt(supabase: SupabaseClient, id: string): Promise<string | null> {
+  const { data, error } = await supabase.from("posts").select("published_at").eq("id", id).maybeSingle();
+
+  if (error) {
+    throw error;
+  }
+
+  return (data as { published_at: string | null } | null)?.published_at ?? null;
+}
+
 export async function savePost(supabase: SupabaseClient, input: PostInput): Promise<string> {
   if (input.id) {
-    const { data, error } = await supabase.from("posts").update(postRow(input)).eq("id", input.id).select("id").single();
+    const publishedAt =
+      input.status === "published" ? await getExistingPostPublishedAt(supabase, input.id) : null;
+    const { data, error } = await supabase
+      .from("posts")
+      .update(postRow(input, publishedAt))
+      .eq("id", input.id)
+      .select("id")
+      .single();
 
     if (error) {
       throw error;
