@@ -1,6 +1,6 @@
 # 高山之上
 
-一个记录光影、知识与爱的个人博客。使用 Astro、MDX 和本地图片处理流程构建。
+一个记录光影、知识与爱的个人博客。使用 Astro Server、Supabase CMS 和图片处理流程构建。
 
 ## 内容目录
 
@@ -20,24 +20,26 @@ npm run dev
 npm run build
 npm run test
 npm run test:e2e
+npm run cms:migrate
+npm run cms:check
 ```
+
+## CMS 管理
+
+第一版 CMS 使用 Astro Server + Supabase。日常内容发布流程：
+
+1. 登录 `/admin`。
+2. 创建或编辑文章、笔记或相册。
+3. 保存草稿。
+4. 打开预览。
+5. 发布。
+
+本地和部署配置见 `docs/supabase-cms-deployment.md`。
 
 ## 发布流程
 
-1. 添加 MDX 内容或摄影记录元数据。
-2. 将原图放入 `media/originals`。
-3. 运行 `npm run images`。
-4. 运行 `npm run build`。
-5. 部署 `dist/`。
-
-## GitHub Pages 部署
-
-仓库包含 `.github/workflows/deploy.yml`。推送到 `main` 后，GitHub Actions 会安装依赖、运行 `npm run build`，并把 `dist/` 发布到 GitHub Pages。
-
-第一次发布时需要在 GitHub 仓库中打开：
-
-1. `Settings` -> `Pages`
-2. `Build and deployment` -> `Source`
-3. 选择 `GitHub Actions`
-
-Astro 会在 GitHub Actions 中根据仓库名自动设置 `base`，因此普通项目仓库和 `username.github.io` 仓库都可以部署。
+1. 配置 Supabase 和 Vercel 环境变量。
+2. 运行 `supabase/schema.sql`。
+3. 运行 `npm run cms:migrate` 导入旧内容。
+4. 运行 `npm run cms:check` 检查内容数据。
+5. 推送到连接 Vercel 的分支。

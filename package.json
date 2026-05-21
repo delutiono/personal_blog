@@ -11,18 +11,30 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "images": "tsx scripts/process-images.ts",
-    "images:check": "tsx scripts/process-images.ts --dry-run"
+    "images:check": "tsx scripts/process-images.ts --dry-run",
+    "cms:migrate": "tsx scripts/cms-migrate.ts",
+    "cms:seed": "tsx scripts/cms-seed.ts",
+    "cms:check": "tsx scripts/cms-check.ts"
   },
   "dependencies": {
     "@astrojs/check": "latest",
     "@astrojs/mdx": "latest",
+    "@astrojs/vercel": "^10.0.7",
+    "@supabase/ssr": "^0.10.3",
+    "@supabase/supabase-js": "^2.105.4",
     "astro": "latest",
+    "gray-matter": "^4.0.3",
+    "js-yaml": "^4.1.1",
+    "marked": "^18.0.3",
+    "sanitize-html": "^2.17.4",
     "sharp": "latest",
     "typescript": "latest"
   },
   "devDependencies": {
     "@playwright/test": "latest",
+    "@types/js-yaml": "^4.0.9",
     "@types/node": "^25.7.0",
+    "@types/sanitize-html": "^2.16.1",
     "tsx": "latest",
     "vitest": "latest"
   }

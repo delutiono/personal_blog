@@ -1,0 +1,124 @@
+---
+import AdminLayout from "../../../components/admin/AdminLayout.astro";
+import { requireAdmin } from "../../../lib/cms/auth";
+import { createCmsAdminClient } from "../../../lib/cms/supabase";
+
+type StorageItem = {
+  name: string;
+  id?: string;
+  updated_at?: string;
+  created_at?: string;
+  metadata?: { size?: number };
+};
+
+try {
+  await requireAdmin(Astro.request, Astro.cookies, Astro.response.headers);
+} catch (error) {
+  if (error instanceof Response && error.status === 403) {
+    return Astro.redirect("/admin/login/");
+  }
+
+  throw error;
+}
+
+const supabase = createCmsAdminClient();
+const { data, error } = await supabase.storage.from("display").list("uploads", {
+  limit: 100,
+  sortBy: { column: "created_at", order: "desc" },
+});
+
+if (error) {
+  throw error;
+}
+
+const files = (data ?? []) as StorageItem[];
+---
+<AdminLayout title="媒体 | 高山之上">
+  <header class="page-header">
+    <div>
+      <h1>媒体</h1>
+      <p>上传和查看 display bucket 中的展示图片。</p>
+    </div>
+  </header>
+
+  <form class="upload" method="post" action="/api/admin/upload" enctype="multipart/form-data">
+    <input type="file" name="file" accept="image/*" required />
+    <button type="submit">上传</button>
+  </form>
+
+  {
+    files.length === 0 ? (
+      <p class="empty">还没有上传文件。</p>
+    ) : (
+      <table>
+        <thead>
+          <tr>
+            <th>文件名</th>
+            <th>路径</th>
+            <th>大小</th>
+          </tr>
+        </thead>
+        <tbody>
+          {files.map((file) => (
+            <tr>
+              <td>{file.name}</td>
+              <td>uploads/{file.name}</td>
+              <td>{file.metadata?.size ? `${Math.round(file.metadata.size / 1024)} KB` : "-"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )
+  }
+</AdminLayout>
+<style>
+  .page-header {
+    margin-bottom: 20px;
+  }
+
+  h1,
+  p {
+    margin: 0;
+  }
+
+  p {
+    color: #65655d;
+  }
+
+  .upload {
+    align-items: center;
+    border-bottom: 1px solid #deded6;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+  }
+
+  input,
+  button {
+    font: inherit;
+    padding: 10px 12px;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+  }
+
+  th,
+  td {
+    border-bottom: 1px solid #deded6;
+    padding: 12px 10px;
+    text-align: left;
+  }
+
+  .empty {
+    border-top: 1px solid #deded6;
+    padding-top: 18px;
+  }
+</style>

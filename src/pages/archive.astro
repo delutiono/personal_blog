@@ -1,14 +1,25 @@
 ---
-import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { groupByYear, sortByDateDesc } from "../lib/content";
+import { getCmsYear } from "../lib/cms/display";
+import { createPageRepository } from "../lib/cms/page-data";
 import { withBase } from "../lib/urls";
 
-const journal = await getCollection("journal");
-const notes = await getCollection("notes");
-const items = sortByDateDesc([...journal, ...notes]);
-const grouped = Array.from(groupByYear(items));
-const galleries = await getCollection("galleries");
+const repository = createPageRepository();
+const [journal, notes, galleries] = await Promise.all([
+  repository.listPublishedPosts("journal"),
+  repository.listPublishedPosts("note"),
+  repository.listPublishedGalleries(),
+]);
+const items = [...journal, ...notes].toSorted((left, right) => {
+  return (right.publishedAt ?? "").localeCompare(left.publishedAt ?? "");
+});
+const grouped = Array.from(
+  items.reduce((years, entry) => {
+    const year = getCmsYear(entry.publishedAt);
+    years.set(year, [...(years.get(year) ?? []), entry]);
+    return years;
+  }, new Map<string, typeof items>()),
+);
 ---
 <BaseLayout title="归档 | 高山之上">
   <section class="container section">
@@ -17,14 +28,14 @@ const galleries = await getCollection("galleries");
     <div class="archive-grid">
       <section>
         <h2>系列</h2>
-        {galleries.map((gallery) => <p><a href={withBase(`/galleries/${gallery.id}/`)}>{gallery.data.title}</a></p>)}
+        {galleries.map((gallery) => <p><a href={withBase(`/galleries/${gallery.slug}/`)}>{gallery.title}</a></p>)}
       </section>
       <section>
         <h2>年份</h2>
         {grouped.map(([year, entries]) => (
           <section class="year">
             <h3>{year}</h3>
-            {entries.map((entry) => <p>{entry.data.title}</p>)}
+            {entries.map((entry) => <p><a href={withBase(`/${entry.type === "journal" ? "journal" : "notes"}/${entry.slug}/`)}>{entry.title}</a></p>)}
           </section>
         ))}
       </section>

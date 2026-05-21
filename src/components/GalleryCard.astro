@@ -1,11 +1,10 @@
 ---
-import { getProcessedUrl } from "../lib/media";
 import { withBase } from "../lib/urls";
 
 const { href, title, summary, cover, meta } = Astro.props;
 ---
 <a class="gallery-card" href={withBase(href)}>
-  <img src={getProcessedUrl(cover)} alt="" loading="lazy" />
+  {cover ? <img src={cover} alt="" loading="lazy" /> : <span class="gallery-card-placeholder" aria-hidden="true"></span>}
   <span>{meta}</span>
   <h2>{title}</h2>
   <p>{summary}</p>
@@ -16,11 +15,16 @@ const { href, title, summary, cover, meta } = Astro.props;
     text-decoration: none;
   }
 
-  img {
+  img,
+  .gallery-card-placeholder {
     aspect-ratio: 4 / 3;
     background: var(--line);
-    object-fit: cover;
+    display: block;
     width: 100%;
+  }
+
+  img {
+    object-fit: cover;
   }
 
   span {

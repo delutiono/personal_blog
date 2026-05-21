@@ -1,9 +1,10 @@
 ---
-import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import GalleryCard from "../../components/GalleryCard.astro";
-import { sortGalleriesByDate } from "../../lib/gallery";
-const galleries = sortGalleriesByDate(await getCollection("galleries"));
+import { createPageRepository } from "../../lib/cms/page-data";
+import { getProcessedUrl } from "../../lib/media";
+
+const galleries = await createPageRepository().listPublishedGalleries();
 ---
 <BaseLayout title="摄影记录 | 高山之上">
   <section class="container section">
@@ -11,7 +12,7 @@ const galleries = sortGalleriesByDate(await getCollection("galleries"));
     <h1>摄影记录</h1>
     <div class="grid">
       {galleries.map((gallery) => (
-        <GalleryCard href={`/galleries/${gallery.id}/`} title={gallery.data.title} summary={gallery.data.summary} cover={gallery.data.cover} meta={`${gallery.data.location} / ${gallery.data.date}`} />
+        <GalleryCard href={`/galleries/${gallery.slug}/`} title={gallery.title} summary={gallery.summary} cover={gallery.coverImagePath ? getProcessedUrl(gallery.coverImagePath) : ""} meta={`${gallery.location} / ${gallery.date}`} />
       ))}
     </div>
   </section>

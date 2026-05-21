@@ -3,9 +3,9 @@ import { getDownloadUrl, getProcessedUrl } from "../lib/media";
 
 type Photo = {
   title: string;
-  original: string;
-  display: string;
-  thumbnail: string;
+  originalPath: string | null;
+  displayPath: string;
+  thumbnailPath: string;
   alt: string;
 };
 
@@ -14,12 +14,12 @@ const { photos } = Astro.props as { photos: Photo[] };
 <div class="photo-grid">
   {photos.map((photo) => (
     <figure>
-      <a href={getProcessedUrl(photo.display)} data-lightbox>
-        <img src={getProcessedUrl(photo.thumbnail)} alt={photo.alt} loading="lazy" />
+      <a href={getProcessedUrl(photo.displayPath)} data-lightbox>
+        <img src={getProcessedUrl(photo.thumbnailPath)} alt={photo.alt} loading="lazy" />
       </a>
       <figcaption>
         <span>{photo.title}</span>
-        <a href={getDownloadUrl(photo.original)} download>下载原图</a>
+        {photo.originalPath && <a href={getDownloadUrl(photo.originalPath)} download>下载原图</a>}
       </figcaption>
     </figure>
   ))}

@@ -1,0 +1,19 @@
+---
+import AdminLayout from "../../../components/admin/AdminLayout.astro";
+import GalleryEditor from "../../../components/admin/GalleryEditor.astro";
+import { requireAdmin } from "../../../lib/cms/auth";
+
+try {
+  await requireAdmin(Astro.request, Astro.cookies, Astro.response.headers);
+} catch (error) {
+  if (error instanceof Response && error.status === 403) {
+    return Astro.redirect("/admin/login/");
+  }
+
+  throw error;
+}
+---
+<AdminLayout title="新建相册 | 高山之上">
+  <h1>新建相册</h1>
+  <GalleryEditor />
+</AdminLayout>

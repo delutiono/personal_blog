@@ -1,8 +1,8 @@
 name: Deploy to GitHub Pages
 
+# Disabled for automatic production deploys: the Supabase CMS server runtime
+# deploys to Vercel and no longer produces a complete GitHub Pages dist output.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:

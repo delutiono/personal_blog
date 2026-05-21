@@ -1,0 +1,19 @@
+---
+const { html } = Astro.props as { html: string };
+---
+<div class="article-body" set:html={html} />
+<style>
+  .article-body :global(p) {
+    margin: 0 0 1.1rem;
+  }
+
+  .article-body :global(img) {
+    margin: 28px 0;
+  }
+
+  .article-body :global(h2),
+  .article-body :global(h3) {
+    line-height: 1.2;
+    margin: 2rem 0 0.8rem;
+  }
+</style>

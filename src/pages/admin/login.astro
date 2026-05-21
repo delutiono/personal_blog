@@ -1,0 +1,55 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+<BaseLayout title="后台登录 | 高山之上">
+  <section class="admin-login">
+    <form method="post" action="/api/auth/signin">
+      <h1>后台登录</h1>
+      <label>
+        邮箱
+        <input name="email" type="email" autocomplete="email" required />
+      </label>
+      <label>
+        密码
+        <input name="password" type="password" autocomplete="current-password" required />
+      </label>
+      <button type="submit">登录</button>
+    </form>
+  </section>
+</BaseLayout>
+<style>
+  .admin-login {
+    display: grid;
+    min-height: 70vh;
+    place-items: center;
+  }
+
+  form {
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    display: grid;
+    gap: 16px;
+    padding: 28px;
+    width: min(420px, calc(100vw - 32px));
+  }
+
+  h1 {
+    font-size: 1.8rem;
+    margin: 0;
+  }
+
+  label {
+    display: grid;
+    gap: 6px;
+  }
+
+  input,
+  button {
+    font: inherit;
+    padding: 10px 12px;
+  }
+
+  button {
+    cursor: pointer;
+  }
+</style>

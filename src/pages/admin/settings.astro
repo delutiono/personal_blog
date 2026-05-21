@@ -1,0 +1,53 @@
+---
+import AdminLayout from "../../components/admin/AdminLayout.astro";
+import { site } from "../../data/site";
+import { requireAdmin } from "../../lib/cms/auth";
+
+try {
+  await requireAdmin(Astro.request, Astro.cookies, Astro.response.headers);
+} catch (error) {
+  if (error instanceof Response && error.status === 403) {
+    return Astro.redirect("/admin/login/");
+  }
+
+  throw error;
+}
+---
+<AdminLayout title="设置 | 高山之上">
+  <h1>设置</h1>
+  <dl>
+    <dt>站点标题</dt>
+    <dd>{site.title}</dd>
+    <dt>站点简介</dt>
+    <dd>{site.description}</dd>
+    <dt>管理员邮箱</dt>
+    <dd>{site.adminEmail}</dd>
+  </dl>
+  <p>第一版设置页只展示当前配置，正式编辑站点设置放到后续增强。</p>
+</AdminLayout>
+<style>
+  dl {
+    display: grid;
+    gap: 10px 18px;
+    grid-template-columns: max-content 1fr;
+    margin: 24px 0;
+  }
+
+  dt {
+    color: #65655d;
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  p {
+    color: #65655d;
+  }
+
+  @media (max-width: 640px) {
+    dl {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

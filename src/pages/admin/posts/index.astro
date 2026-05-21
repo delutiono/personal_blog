@@ -1,0 +1,162 @@
+---
+import AdminLayout from "../../../components/admin/AdminLayout.astro";
+import { requireAdmin } from "../../../lib/cms/auth";
+import { createCmsAdminClient } from "../../../lib/cms/supabase";
+import type { CmsPost, PostType } from "../../../lib/cms/types";
+
+type PostRow = {
+  id: string;
+  type: PostType;
+  title: string;
+  slug: string;
+  summary: string;
+  body_markdown: string;
+  tags: string[] | null;
+  cover_image_path: string | null;
+  status: CmsPost["status"];
+  published_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+function mapPost(row: PostRow): CmsPost {
+  return {
+    id: row.id,
+    type: row.type,
+    title: row.title,
+    slug: row.slug,
+    summary: row.summary,
+    bodyMarkdown: row.body_markdown,
+    tags: row.tags ?? [],
+    coverImagePath: row.cover_image_path,
+    status: row.status,
+    publishedAt: row.published_at,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+try {
+  await requireAdmin(Astro.request, Astro.cookies, Astro.response.headers);
+} catch (error) {
+  if (error instanceof Response && error.status === 403) {
+    return Astro.redirect("/admin/login/");
+  }
+
+  throw error;
+}
+
+const { data, error } = await createCmsAdminClient()
+  .from("posts")
+  .select("id,type,title,slug,summary,body_markdown,tags,cover_image_path,status,published_at,created_at,updated_at")
+  .order("updated_at", { ascending: false });
+
+if (error) {
+  throw error;
+}
+
+const posts = ((data ?? []) as PostRow[]).map(mapPost);
+---
+<AdminLayout title="内容 | 高山之上">
+  <header class="page-header">
+    <div>
+      <h1>内容</h1>
+      <p>管理随笔和笔记草稿、发布状态与预览入口。</p>
+    </div>
+    <a class="button" href="/admin/posts/new/">新建内容</a>
+  </header>
+
+  {
+    posts.length === 0 ? (
+      <p class="empty">还没有内容。</p>
+    ) : (
+      <table>
+        <thead>
+          <tr>
+            <th>标题</th>
+            <th>类型</th>
+            <th>状态</th>
+            <th>更新时间</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          {posts.map((post) => (
+            <tr>
+              <td>
+                <a href={`/admin/posts/${post.id}/`}>{post.title}</a>
+                <span>{post.slug}</span>
+              </td>
+              <td>{post.type === "note" ? "笔记" : "随笔"}</td>
+              <td>{post.status === "published" ? "已发布" : "草稿"}</td>
+              <td>{new Date(post.updatedAt).toLocaleDateString("zh-CN")}</td>
+              <td><a href={`/admin/posts/${post.id}/`}>编辑</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )
+  }
+</AdminLayout>
+<style>
+  .page-header {
+    align-items: end;
+    display: flex;
+    gap: 20px;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  h1,
+  p {
+    margin: 0;
+  }
+
+  p {
+    color: #65655d;
+  }
+
+  .button {
+    background: #191916;
+    color: #fff;
+    padding: 10px 14px;
+    text-decoration: none;
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+  }
+
+  th,
+  td {
+    border-bottom: 1px solid #deded6;
+    padding: 12px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  td span {
+    color: #76766e;
+    display: block;
+    font-size: 0.9rem;
+    margin-top: 4px;
+  }
+
+  .empty {
+    border-top: 1px solid #deded6;
+    padding-top: 18px;
+  }
+
+  @media (max-width: 760px) {
+    .page-header {
+      align-items: start;
+      flex-direction: column;
+    }
+
+    table {
+      display: block;
+      overflow-x: auto;
+    }
+  }
+</style>

@@ -1,15 +1,24 @@
 ---
-import { getCollection, render } from "astro:content";
 import ArticleLayout from "../../layouts/ArticleLayout.astro";
+import ArticleBody from "../../components/ArticleBody.astro";
+import { formatCmsDate } from "../../lib/cms/display";
+import { renderMarkdown } from "../../lib/cms/markdown";
+import { createPageRepository } from "../../lib/cms/page-data";
 
-export async function getStaticPaths() {
-  const entries = await getCollection("journal");
-  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+const slug = Astro.params.slug;
+
+if (!slug) {
+  return new Response("Not found", { status: 404 });
 }
 
-const { entry } = Astro.props;
-const { Content } = await render(entry);
+const entry = await createPageRepository().getPublishedPostBySlug("journal", slug);
+
+if (!entry) {
+  return new Response("Not found", { status: 404 });
+}
+
+const html = renderMarkdown(entry.bodyMarkdown);
 ---
-<ArticleLayout title={entry.data.title} summary={entry.data.summary} date={entry.data.date}>
-  <Content />
+<ArticleLayout title={entry.title} summary={entry.summary} date={formatCmsDate(entry.publishedAt)}>
+  <ArticleBody html={html} />
 </ArticleLayout>

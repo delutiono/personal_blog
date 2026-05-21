@@ -1,9 +1,10 @@
 ---
-import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { sortByDateDesc } from "../../lib/content";
+import { formatCmsDate } from "../../lib/cms/display";
+import { createPageRepository } from "../../lib/cms/page-data";
 import { withBase } from "../../lib/urls";
-const entries = sortByDateDesc(await getCollection("journal"));
+
+const entries = await createPageRepository().listPublishedPosts("journal");
 ---
 <BaseLayout title="随笔 | 高山之上">
   <section class="container section">
@@ -11,9 +12,9 @@ const entries = sortByDateDesc(await getCollection("journal"));
     <h1>随笔与照片故事</h1>
     {entries.map((entry) => (
       <article class="listing">
-        <p>{entry.data.date}</p>
-        <h2><a href={withBase(`/journal/${entry.id}/`)}>{entry.data.title}</a></h2>
-        <span>{entry.data.summary}</span>
+        <p>{formatCmsDate(entry.publishedAt)}</p>
+        <h2><a href={withBase(`/journal/${entry.slug}/`)}>{entry.title}</a></h2>
+        <span>{entry.summary}</span>
       </article>
     ))}
   </section>
